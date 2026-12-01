@@ -26,7 +26,7 @@ import type { ScheduleItem } from '../types'
  * The dots were 4px of neutral-300 and effectively invisible — on a white cell
  * at arm's length they read as dirt on the screen rather than as information.
  * They are 6px now, and each one is **the colour of the card it stands for**,
- * so a month of orange down the middle reads as a trip without opening a
+ * so a month of sky blue down the middle reads as a trip without opening a
  * single day. A day with more than three things shows a count instead, because
  * four dots is a number nobody can read at a glance — and the count stays
  * neutral on purpose, since a coloured number would claim a category the day
@@ -155,7 +155,7 @@ export default function MonthGrid({
                     className={`absolute inset-y-0 ${
                       // Untagged cards are white now, which on this white
                       // card would be no band at all.
-                      band.tag ? tintFor(band.tag, tags).bg : 'bg-neutral-100'
+                      band.tag ? (tintFor(band.tag, tags).band ?? tintFor(band.tag, tags).bg) : 'bg-neutral-100'
                     } ${
                       bandStart ? 'rounded-l-full' : ''
                     } ${bandEnd ? 'rounded-r-full' : ''} ${thisMonth ? '' : 'opacity-50'}`}

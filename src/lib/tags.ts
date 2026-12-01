@@ -132,6 +132,11 @@ export interface Tint {
   bar: string
   /** Readable on `bg`. */
   text: string
+  /**
+   * The band behind a run of days in the month grid, where it is stronger
+   * than `bg`. Only Travel has one: a trip is the band people look for.
+   */
+  band?: string
 }
 
 const TINTS: Tint[] = [
@@ -144,11 +149,28 @@ const TINTS: Tint[] = [
   { bg: 'bg-[#FDEBE3]', bar: 'bg-[#FB7185]', text: 'text-[#9F1239]' },
 ]
 
+/**
+ * Travel's own colour, whatever place it has in the tag list: sky blue.
+ *
+ * By position it came out amber, the gold a public holiday is marked in, so a
+ * trip over Chinese New Year read as more holiday — and its pale cream band
+ * was hard to see at all. Sky is no other tag's colour and nothing else on
+ * the calendar, and the band is a shade deeper than the card so a trip shows
+ * across the month at a glance.
+ */
+const TRAVEL_TINT: Tint = {
+  bg: 'bg-[#E0F2FE]',
+  bar: 'bg-[#0EA5E9]',
+  text: 'text-[#0369A1]',
+  band: 'bg-[#BAE6FD]',
+}
+
 /** Untagged things stay grey rather than borrowing somebody else's colour. */
 const PLAIN: Tint = { bg: 'bg-white', bar: 'bg-neutral-300', text: 'text-neutral-500' }
 
 export function tintFor(id: string | null, order?: readonly { id: string }[]): Tint {
   if (!id) return PLAIN
+  if (id === TRAVEL_TAG) return TRAVEL_TINT
 
   // Position in the tag list first. Hashing alone gave two of the seven
   // built-in tags the same green — with seven tags and seven tints a
