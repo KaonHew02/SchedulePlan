@@ -1,6 +1,7 @@
 import {
   addMonths,
   dayNumber,
+  daysBetween,
   isSameMonth,
   monthGrid,
   monthTitle,
@@ -17,6 +18,22 @@ import { isZh, tr } from '../lib/i18n'
 import type { ScheduleItem } from '../types'
 
 /**
+ * A trip's band runs from the purple of the Next trip card to its sky blue,
+ * start to finish, the way that card does. Each day paints its own slice of
+ * the one gradient, so it carries on unbroken across days and weeks.
+ */
+const TRIP_FROM = [0xdd, 0xd6, 0xfe]
+const TRIP_TO = [0xba, 0xe6, 0xfd]
+const tripColour = (at: number) =>
+  `rgb(${TRIP_FROM.map((from, i) => Math.round(from + (TRIP_TO[i] - from) * at)).join(',')})`
+
+function tripSlice(start: string, end: string, day: string): string {
+  const days = daysBetween(start, end)
+  const at = daysBetween(start, day) - 1
+  return `linear-gradient(90deg, ${tripColour(at / days)}, ${tripColour((at + 1) / days)})`
+}
+
+/**
  * The calendar grid, shared by the Month view and the desktop rail.
  *
  * Counted per day rather than per record: a trip covers every day it runs for,
@@ -26,7 +43,7 @@ import type { ScheduleItem } from '../types'
  * The dots were 4px of neutral-300 and effectively invisible — on a white cell
  * at arm's length they read as dirt on the screen rather than as information.
  * They are 6px now, and each one is **the colour of the card it stands for**,
- * so a month of sky blue down the middle reads as a trip without opening a
+ * so a run of purple into blue down the month reads as a trip without opening a
  * single day. A day with more than three things shows a count instead, because
  * four dots is a number nobody can read at a glance — and the count stays
  * neutral on purpose, since a coloured number would claim a category the day
@@ -153,13 +170,18 @@ export default function MonthGrid({
                   <span
                     aria-hidden
                     className={`absolute inset-y-0 ${
-                      // Untagged cards are white now, which on this white
-                      // card would be no band at all.
-                      band.tag ? (tintFor(band.tag, tags).band ?? tintFor(band.tag, tags).bg) : 'bg-neutral-100'
+                      band.tag === TRAVEL_TAG
+                        ? ''
+                        : // Untagged cards are white now, which on this white
+                          // card would be no band at all.
+                          band.tag
+                          ? tintFor(band.tag, tags).bg
+                          : 'bg-neutral-100'
                     } ${
                       bandStart ? 'rounded-l-full' : ''
                     } ${bandEnd ? 'rounded-r-full' : ''} ${thisMonth ? '' : 'opacity-50'}`}
                     style={{
+                      ...(band.tag === TRAVEL_TAG ? { background: tripSlice(band.date, lastDay(band), day) } : {}),
                       left: bandStart ? `calc(50% - ${half}px)` : 0,
                       right: bandEnd ? `calc(50% - ${half}px)` : 0,
                     }}

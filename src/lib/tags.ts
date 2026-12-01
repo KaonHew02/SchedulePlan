@@ -132,11 +132,6 @@ export interface Tint {
   bar: string
   /** Readable on `bg`. */
   text: string
-  /**
-   * The band behind a run of days in the month grid, where it is stronger
-   * than `bg`. Only Travel has one: a trip is the band people look for.
-   */
-  band?: string
 }
 
 const TINTS: Tint[] = [
@@ -155,14 +150,13 @@ const TINTS: Tint[] = [
  * By position it came out amber, the gold a public holiday is marked in, so a
  * trip over Chinese New Year read as more holiday — and its pale cream band
  * was hard to see at all. Sky is no other tag's colour and nothing else on
- * the calendar, and the band is a shade deeper than the card so a trip shows
- * across the month at a glance.
+ * the calendar. In the month grid a trip's band is drawn purple into sky
+ * blue, like the Next trip card (see MonthGrid.tsx).
  */
 const TRAVEL_TINT: Tint = {
   bg: 'bg-[#E0F2FE]',
   bar: 'bg-[#0EA5E9]',
   text: 'text-[#0369A1]',
-  band: 'bg-[#BAE6FD]',
 }
 
 /** Untagged things stay grey rather than borrowing somebody else's colour. */
