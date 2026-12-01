@@ -205,15 +205,24 @@ function Picker({
   )
 }
 
-/** Regions in the app's language: China's in its own order, others by name. */
+/** Where a Seasons card names a place, it comes first, in the cards' order. */
+const byRank = (a: { rank: number | null }, b: { rank: number | null }) =>
+  (a.rank ?? Infinity) - (b.rank ?? Infinity)
+
+/**
+ * Regions in the app's language: the ones Seasons has cards for first —
+ * 曼谷, 普吉, 清迈 before 安纳乍伦 — then China's in its own order and
+ * everyone else's by name.
+ */
 function regionOptions(data: CountryPlaces | null, country: string): (Option & { region: Region })[] {
   const list = (data?.regions ?? []).map((region) => ({ name: spotName(region), hay: region.hay, region }))
   if (country !== 'CN') list.sort((a, b) => a.name.localeCompare(b.name, locale()))
-  return list
+  return list.sort((a, b) => byRank(a.region, b.region))
 }
 
+/** Cities the cards name first (广州, 深圳), then the rest in the list's order. */
 function cityOptions(data: CountryPlaces | null, region: Region | null): (Option & { city: City })[] {
-  const cities = region ? region.cities : (data?.cities ?? [])
+  const cities = [...(region ? region.cities : (data?.cities ?? []))].sort(byRank)
   return cities.map((city) => ({
     name: spotName(city),
     // Beside a county its 市; beside any city, when no region is chosen, its region.

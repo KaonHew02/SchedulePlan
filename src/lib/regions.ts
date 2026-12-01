@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import airportsZh from '../seasons/airports.json'
+import airportsEn from '../seasons/airports.en.json'
 import { cardsInChinese, placesByCard, type Destination, type Place } from '../seasons/seasons'
 import { isZh } from './i18n'
 import { cityKey } from './places'
@@ -26,6 +28,11 @@ export interface Spot {
   en: string[]
   /** Every name, lower-cased, for the search. */
   hay: string
+  /**
+   * Where a Seasons card names it, how early: 曼谷 and 普吉 come before 安纳乍伦,
+   * 广州 and 深圳 before 韶关. Null for the places no card names.
+   */
+  rank: number | null
 }
 
 export interface City extends Spot {
@@ -82,25 +89,40 @@ function bare(name: string): string {
 const names = (text: string): string[] => text.split('|').filter(Boolean)
 
 /**
- * What a place's Chinese name loses when it is said: 沙巴州 and 斗湖县 are 沙巴
- * and 斗湖 in Malaysia, 大阪府 and 京都市 are 大阪 and 京都. Never 北海道's 道.
+ * What a place's Chinese name loses when it is said, outside China: 普吉府 is
+ * 普吉, 沙巴州 沙巴, 斗湖县 斗湖, 大阪府 and 京都市 大阪 and 京都, 首尔特别市 首尔.
+ * Not 北海道's 道, and not when what is left is one character or only says
+ * which way it lies: 西部省 stays 西部省, not 西部.
  */
-const SAID: Record<string, RegExp> = { MY: /[州县]$/, JP: /[都府县縣市]$/ }
+const SUFFIX = /(特别自治道|特別自治道|特别自治市|特別自治市|特别市|特別市|广域市|廣域市|特别行政区|自治区|自治州|都|府|省|州|县|縣|市)$/
+const ONLY_WHERE = /^[东西南北中央部方上下大内外東內]+$/
+function said(name: string): string {
+  const short = name.replace(SUFFIX, '')
+  return short.length >= 2 && !ONLY_WHERE.test(short) ? short : name
+}
+
+/** What the Seasons cards of one country call things, for naming the places. */
+interface Known {
+  /** Each name a card gives, in Chinese, and how early it comes: 曼谷 0, 大城 1. */
+  order: Map<string, number>
+  /** The Chinese for an English name, lower-cased: bangkok → 曼谷. */
+  zhOf: Map<string, string>
+}
 
 /**
  * A place by the names it is known by, the one to show first. That is the
- * one the Seasons cards use for it where they name it (亚庇, not 哥打基纳巴卢),
+ * one the Seasons cards use for it where they name it — 曼谷, which the place
+ * list has only in English; 普吉, not 普吉府; 亚庇, not 哥打基纳巴卢 — and
  * otherwise the shortest way of saying it.
  */
-function spot(place: Place, country: string, known: Set<string>): Spot {
+function spot(place: Place, country: string, known: Known): Spot {
   let zh = names(place.zh)
-  if (country === 'CN') zh = [...new Set([...zh.map(bare), ...zh])]
-  const said = SAID[country]
-  if (said) zh = [...new Set([...zh.map((n) => (n.replace(said, '').length >= 2 ? n.replace(said, '') : n)), ...zh])]
-  const ours = zh.find((n) => known.has(n))
-  if (ours) zh = [ours, ...zh.filter((n) => n !== ours)]
+  zh = [...new Set([...zh.map(country === 'CN' ? bare : said), ...zh])]
   const en = names(place.en)
-  return { zh, en, hay: [...zh, ...en].map(cityKey).join('|') }
+  const ours = en.map((n) => known.zhOf.get(n.toLowerCase())).find(Boolean) ?? zh.find((n) => known.order.has(n))
+  if (ours) zh = [ours, ...zh.filter((n) => n !== ours)]
+  const ranks = zh.map((n) => known.order.get(n)).filter((n): n is number => n !== undefined)
+  return { zh, en, hay: [...zh, ...en].map(cityKey).join('|'), rank: ranks.length ? Math.min(...ranks) : null }
 }
 
 const keyOf = (s: Spot) => `${s.zh[0] ?? ''}|${s.en[0] ?? ''}`
@@ -108,10 +130,15 @@ const keyOf = (s: Spot) => `${s.zh[0] ?? ''}|${s.en[0] ?? ''}`
 /** How far down the regions are, where it is not the top. */
 const REGION_DEPTH: Record<string, number> = { PH: 1 }
 
-function build(places: Map<string, Place[]>, cards: Destination[]): Map<string, CountryPlaces> {
+type Words = Record<string, { region: string; cities: string[] }>
+
+const AIRPORTS_ZH = airportsZh as Record<string, string>
+const AIRPORTS_EN = airportsEn as Record<string, string>
+
+function build(places: Map<string, Place[]>, cards: Destination[], words: Words): Map<string, CountryPlaces> {
   const byCountry = new Map<string, Place[][]>()
-  // The names the cards themselves use, country by country: 沙巴, 亚庇, 斗湖.
-  const knownIn = new Map<string, Set<string>>()
+  // The names the cards themselves use, country by country: 曼谷, 普吉, 亚庇.
+  const knownIn = new Map<string, Known>()
   for (const card of cards) {
     // A card across a border mixes its countries' places with nothing to tell them apart.
     if (card.countries.length !== 1) continue
@@ -120,8 +147,23 @@ function build(places: Map<string, Place[]>, cards: Destination[]): Map<string, 
     const country = card.countries[0]
     const lists = byCountry.get(country) ?? byCountry.set(country, []).get(country)!
     lists.push(list)
-    const known = knownIn.get(country) ?? knownIn.set(country, new Set()).get(country)!
-    for (const name of [card.region, ...card.cities]) known.add(name)
+    const known = knownIn.get(country) ?? knownIn.set(country, { order: new Map(), zhOf: new Map() }).get(country)!
+    // The English file names the same towns in the same order.
+    const en = words[card.id]
+    const pairs: [string, string | undefined][] = [
+      [card.region, en?.region],
+      ...card.cities.map((zh, i): [string, string | undefined] => [zh, en?.cities[i]]),
+    ]
+    for (const [zh, english] of pairs) {
+      if (!known.order.has(zh)) known.order.set(zh, known.order.size)
+      if (english && !known.zhOf.has(english.toLowerCase())) known.zhOf.set(english.toLowerCase(), zh)
+    }
+    // And the airports it is flown to: 东京·成田 is Tokyo·Narita, so Tokyo is 东京.
+    for (const code of [...card.airports, ...(card.via?.airports ?? [])]) {
+      const zh = AIRPORTS_ZH[code]?.split('·')[0]
+      const english = AIRPORTS_EN[code]?.split('·')[0]
+      if (zh && english && !known.zhOf.has(english.toLowerCase())) known.zhOf.set(english.toLowerCase(), zh)
+    }
   }
 
   const out = new Map<string, CountryPlaces>()
@@ -175,10 +217,11 @@ function build(places: Map<string, Place[]>, cards: Destination[]): Map<string, 
         let city: City | null = null
         if (region) {
           const municipal = country === 'CN' && /市$/.test(region.zh.at(-1) ?? '')
-          city = { ...s, region, minor: municipal, under: null }
+          city = { ...s, region, minor: municipal && s.rank === null, under: null }
         } else if (parentCity && country === 'CN' && /[市县旗]$/.test(names(p.zh)[0] ?? '')) {
-          // A 县 or 县级市, not a 区: 阳朔 and 义乌 are where people go, 天河区 is part of 广州.
-          city = { ...s, region: parentCity.region, minor: true, under: parentCity }
+          // A 县 or 县级市, not a 区: 阳朔 and 义乌 are where people go, 天河区 is
+          // part of 广州. Listed with the cities when a card names it (阳朔).
+          city = { ...s, region: parentCity.region, minor: s.rank === null, under: parentCity }
         }
         if (!city) return
         cityAt.set(i, city)
@@ -202,8 +245,8 @@ let built: Map<string, CountryPlaces> | null = null
 let building: Promise<Map<string, CountryPlaces>> | null = null
 
 function load(): Promise<Map<string, CountryPlaces>> {
-  building ??= Promise.all([placesByCard(), cardsInChinese()])
-    .then(([places, cards]) => (built = build(places, cards)))
+  building ??= Promise.all([placesByCard(), cardsInChinese(), import('../seasons/destinations.en.json')])
+    .then(([places, cards, words]) => (built = build(places, cards, words.default as unknown as Words)))
     .catch((error: unknown) => {
       // Let the next picker try again rather than remembering the failure.
       building = null

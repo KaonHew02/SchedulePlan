@@ -1,6 +1,6 @@
 # Seasons, every year
 
-**Seasons** is the travel calendar — 全球旅行月历. It covers 245 destinations:
+**Seasons** is the travel calendar — 全球旅行月历. It covers 252 destinations:
 every Chinese province, the big countries split by region, and 119 countries
 and territories in all. Each is rated month by month, with a line about every
 month, what is in flower or in season, what to avoid and how to go.
