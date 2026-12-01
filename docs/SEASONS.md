@@ -1,6 +1,6 @@
 # Seasons, every year
 
-**Seasons** is the travel calendar — 全球旅行月历. It covers 242 destinations:
+**Seasons** is the travel calendar — 全球旅行月历. It covers 245 destinations:
 every Chinese province, the big countries split by region, and 119 countries
 and territories in all. Each is rated month by month, with a line about every
 month, what is in flower or in season, what to avoid and how to go.
@@ -280,6 +280,15 @@ parks (呼和浩特经济技术开发区) are left out; their city finds the car
 
 The file is about 35,000 places, so the app fetches it only once something
 is typed in the search, and the cards never wait for it.
+
+The same file is the list behind the 地区 and 城市 pickers in the schedule
+and wishlist forms (`src/lib/regions.ts`): a country's regions are the top
+places on its cards — the 省 in China, the states elsewhere, the provinces in
+the Philippines — and a region's cities are the places under it, with China's
+县 and 县级市 found by searching. A card that crosses a border is left out of
+the pickers, as its places cannot be told apart by country; those countries
+are typed. So a province split into more cards, or a rebuilt `places.json`,
+changes the pickers too, with nothing else to update.
 
 It is built, not written by hand. The sources are downloaded into a folder
 outside the repository and read from there:

@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import AttachmentStrip, { useFileUrl } from '../components/Attachments'
 import CountrySelect from '../components/CountrySelect'
-import { Field, NotesField, TextField } from '../components/FormFields'
+import { Field, NotesField } from '../components/FormFields'
 import { CameraIcon, CheckIcon, Spinner, TrashIcon } from '../components/Icons'
 import LinkEditor from '../components/LinkEditor'
+import { RegionSelect } from '../components/PlacePicker'
 import Sheet from '../components/Sheet'
 import { saveFile } from '../lib/files'
 import { tr } from '../lib/i18n'
@@ -128,12 +129,7 @@ export default function WishForm({
           </Field>
           {country && (
             <Field label={tr('Region', '地区')} hint={tr('地区, like 海南 or Sabah', '比如海南、沙巴')}>
-              <TextField
-                label={tr('Region', '地区')}
-                value={region}
-                onChange={setRegion}
-                suggestions={regions}
-              />
+              <RegionSelect country={country} value={region} onChange={setRegion} typed={regions} />
             </Field>
           )}
           {/*

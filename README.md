@@ -26,7 +26,7 @@ Safari's, so move the notebook across with Drive or Export → Import.
 
 **English or 中文.** The switch sits beside **Auto** in the top bar on a
 laptop; on a phone it is in the **More** sheet, and at the top of
-**Settings**. Every screen follows it, Seasons included — its 242 places have
+**Settings**. Every screen follows it, Seasons included — its 245 places have
 an English twin of every line. The choice is kept on the device, not in the
 notebook, so restoring a backup does not change it; the first time, the app
 opens in the phone's own language. On an iPhone the home-screen app keeps its
@@ -182,7 +182,7 @@ the files already on it, and comes off the wishlist when you save. There is no "
 schedule item — which is what the counters read. Nothing is entered twice: see
 below.
 
-**Seasons** — 全球旅行月历, the travel calendar. 242 destinations — every
+**Seasons** — 全球旅行月历, the travel calendar. 245 destinations — every
 Chinese province, the big countries split by region, 119 countries and
 territories in all — each rated month by month as best, good, possible or
 not advisable, with a line for every month: the temperature, what is in
@@ -311,8 +311,12 @@ it. Both goals are settable, and default to 50 and 100.
 **A big country has places inside places.** Between the country and the city
 is an optional **region** — 地区 — so a week in China reads 中国 › 海南 ›
 三亚、海口 and Vietnam can stay Vietnam › Da Nang. The **Places** list under
-the wishlist shows each country that way, and the form offers back the regions
-and cities already typed for that country. A leg takes its trip's region
+the wishlist shows each country that way. Region and city are picked like the
+country — tap, search, choose: 中国, then 广东 with its provinces listed, then
+广州 or 深圳 from 广东's cities, and 义乌 or 阳朔 by searching. The lists are
+the places Seasons already keeps (see docs/SEASONS.md, *Finding any place*);
+what was typed before for that country comes first, and anything not on the
+list — 西塘, a village in Bali — can still be typed and kept as it is. A leg takes its trip's region
 unless it gives its own, so the 海南 trip with 三亚 and 海口 as legs is two
 places in 海南, and a region with no city named in it — 北海道 on its own —
 counts once, the same rule as a country on its own.

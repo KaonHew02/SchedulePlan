@@ -15,7 +15,7 @@ import placesUrl from './places.json?url'
  * Two kinds of knowledge, kept in two files because they age differently.
  *
  * `destinations.json` is what holds from one year to the next — the weather,
- * the rains, when the lavender is out — 242 places, each rated month by month.
+ * the rains, when the lavender is out — 245 places, each rated month by month.
  * It is written once and read through once a year (see docs/SEASONS.md).
  *
  * `events.json` is what belongs to one year only — an Olympics, an eclipse —
@@ -779,7 +779,7 @@ export function termsLeft(d: Destination, query: string): string[] {
 /** As places.json keeps one: [中文, English, parent, flags], names a|b. */
 type PlaceRow = [string, string, number?, number?]
 
-interface Place {
+export interface Place {
   zh: string
   en: string
   parent: number
@@ -826,6 +826,24 @@ function loadPlaces(): Promise<void> {
   })
   return placesLoading
 }
+
+/**
+ * The same places, and every card in Chinese, for the 地区 and 城市 pickers
+ * in the schedule and wishlist forms (src/lib/regions.ts): they need only
+ * each card's places and its countries. Both are files the app already
+ * keeps, so the pickers cost nothing more to download or to keep offline.
+ */
+export function placesByCard(): Promise<Map<string, Place[]>> {
+  return loadPlaces().then(
+    () => places!,
+    (error: unknown) => {
+      placesLoading = null
+      throw error
+    },
+  )
+}
+
+export const cardsInChinese = (): Promise<Destination[]> => loadChinese().then((data) => data.destinations)
 
 /**
  * The places, once they are in; null before. Asked for only while there is

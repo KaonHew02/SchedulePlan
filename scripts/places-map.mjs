@@ -54,7 +54,24 @@ export const CHINA = {
   江西省: 'cn-jiangxi',
   山东省: 'cn-shandong',
   河南省: 'cn-henan',
-  湖北省: 'cn-hubei',
+  湖北省: {
+    武汉市: 'cn-hubei-wuhan',
+    咸宁市: 'cn-hubei-wuhan',
+    黄冈市: 'cn-hubei-wuhan',
+    鄂州市: '~cn-hubei-wuhan',
+    黄石市: '~cn-hubei-wuhan',
+    孝感市: '~cn-hubei-wuhan',
+    随州市: '~cn-hubei-wuhan',
+    宜昌市: 'cn-hubei-yichang',
+    荆州市: 'cn-hubei-yichang',
+    荆门市: '~cn-hubei-yichang',
+    恩施土家族苗族自治州: 'cn-hubei-enshi',
+    十堰市: 'cn-hubei-shennongjia',
+    襄阳市: '~cn-hubei-shennongjia',
+    省直辖县级行政区划: '~cn-hubei-wuhan',
+    '省直辖县级行政区划/潜江市': '~cn-hubei-yichang',
+    '省直辖县级行政区划/神农架林区': 'cn-hubei-shennongjia',
+  },
   湖南省: 'cn-hunan',
   广东省: 'cn-guangdong',
   广西壮族自治区: 'cn-guangxi',
@@ -479,6 +496,8 @@ export const EXTRA = { SJ: 'xx-arctic' }
  */
 export const PINS = {
   'cn-sichuan-jiuzhaigou': [33.26, 103.92], // 九寨沟 沟口
+  // 木鱼镇, where most stay for 神农架; its biggest town, 十堰, is two hours north.
+  'cn-hubei-shennongjia': [31.46, 110.4],
   'cn-yunnan-tengchong-nujiang': [25.02, 98.49], // 腾冲
   'cn-tibet-ngari': [30.29, 81.18], // 普兰
   'my-highlands': [4.47, 101.38], // Tanah Rata, Cameron Highlands

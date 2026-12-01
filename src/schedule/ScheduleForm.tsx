@@ -3,6 +3,7 @@ import AttachmentStrip from '../components/Attachments'
 import CountrySelect from '../components/CountrySelect'
 import { DateField, Field, NotesField, TextField, TimeField, Toggle } from '../components/FormFields'
 import LinkEditor from '../components/LinkEditor'
+import { CitySelect, RegionSelect } from '../components/PlacePicker'
 import Sheet from '../components/Sheet'
 import TagEditor from '../components/TagEditor'
 import { daysBetween, nextHalfHour, shortDate } from '../lib/date'
@@ -335,10 +336,24 @@ export default function ScheduleForm({
                     label={tr('Region', '地区')}
                     hint={tr('地区, like 海南 or Sabah', '如海南、沙巴')}
                   >
-                    <TextField label={tr('Region', '地区')} value={region} onChange={setRegion} suggestions={typed.regions} />
+                    <RegionSelect
+                      country={country}
+                      value={region}
+                      onChange={setRegion}
+                      typed={typed.regions}
+                      city={city}
+                      onCityStale={() => setCity('')}
+                    />
                   </Field>
                   <Field label={tr('City', '城市')}>
-                    <TextField label={tr('City', '城市')} value={city} onChange={setCity} suggestions={typed.cities} />
+                    <CitySelect
+                      country={country}
+                      region={region}
+                      value={city}
+                      onChange={setCity}
+                      typed={typed.cities}
+                      onRegion={setRegion}
+                    />
                   </Field>
                 </>
               )}
