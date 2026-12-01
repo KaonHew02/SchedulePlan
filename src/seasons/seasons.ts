@@ -15,7 +15,7 @@ import placesUrl from './places.json?url'
  * Two kinds of knowledge, kept in two files because they age differently.
  *
  * `destinations.json` is what holds from one year to the next — the weather,
- * the rains, when the lavender is out — 252 places, each rated month by month.
+ * the rains, when the lavender is out — 294 places, each rated month by month.
  * It is written once and read through once a year (see docs/SEASONS.md).
  *
  * `events.json` is what belongs to one year only — an Olympics, an eclipse —

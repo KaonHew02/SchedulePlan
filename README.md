@@ -26,7 +26,7 @@ Safari's, so move the notebook across with Drive or Export → Import.
 
 **English or 中文.** The switch sits beside **Auto** in the top bar on a
 laptop; on a phone it is in the **More** sheet, and at the top of
-**Settings**. Every screen follows it, Seasons included — its 252 places have
+**Settings**. Every screen follows it, Seasons included — its 294 places have
 an English twin of every line. The choice is kept on the device, not in the
 notebook, so restoring a backup does not change it; the first time, the app
 opens in the phone's own language. On an iPhone the home-screen app keeps its
@@ -182,7 +182,7 @@ the files already on it, and comes off the wishlist when you save. There is no "
 schedule item — which is what the counters read. Nothing is entered twice: see
 below.
 
-**Seasons** — 全球旅行月历, the travel calendar. 252 destinations — every
+**Seasons** — 全球旅行月历, the travel calendar. 294 destinations — every
 Chinese province, the big countries split by region, 119 countries and
 territories in all — each rated month by month as best, good, possible or
 not advisable, with a line for every month: the temperature, what is in
