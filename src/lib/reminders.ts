@@ -22,9 +22,14 @@ export const at = (date: string, time: string): number => new Date(`${date}T${ti
 /** The last day this reminder applies to. */
 export const untilDate = (reminder: Reminder): string => reminder.end_date ?? reminder.date
 
+/** The last moment of a day — where an all-day reminder stops applying. */
+const endOfDay = (day: string): number => at(addDays(day, 1), '00:00') - 1
+
 /** The moment it stops applying. */
 export const endsAt = (reminder: Reminder): number =>
-  at(untilDate(reminder), reminder.end_time ?? reminder.time)
+  reminder.all_day
+    ? endOfDay(untilDate(reminder))
+    : at(untilDate(reminder), reminder.end_time ?? reminder.time)
 
 /** Every day this reminder should speak up on, first to last. */
 export function occurrenceDays(reminder: Reminder): string[] {
@@ -50,7 +55,9 @@ export function nextDue(reminder: Reminder, from: number): number | null {
   if (reminder.repeat === 'none') return at(reminder.date, reminder.time)
   for (const day of occurrenceDays(reminder)) {
     const moment = at(day, reminder.time)
-    if (moment >= from) return moment
+    // An all-day one is still today's until the day is over, not just until
+    // the midnight it starts at.
+    if ((reminder.all_day ? endOfDay(day) : moment) >= from) return moment
   }
   return null
 }
@@ -76,7 +83,8 @@ const REPEAT_WORD: Record<Reminder['repeat'], { en: string; zh: string }> = {
 }
 
 /**
- * 'Today 14:00', '15 Sep 21:30 → 20 Sep', 'Every day 09:00 until 20 Sep'.
+ * 'Today 14:00', '15 Sep 21:30 → 20 Sep', 'Every day 09:00 until 20 Sep',
+ * 'Today, all day'.
  *
  * The shape changes with the reminder because the useful fact changes with
  * it: for a one-off that is when, for a window that is how long, and for a
@@ -90,6 +98,17 @@ export function dueLabel(reminder: Reminder): string {
   const start = [today, addDays(today, 1), addDays(today, -1)].includes(reminder.date)
     ? relativeDay(reminder.date)
     : shortDate(reminder.date)
+
+  // All day has no clock to show, so the words take its place.
+  if (reminder.all_day) {
+    const until = shortDate(untilDate(reminder))
+    if (reminder.repeat !== 'none') {
+      const word = REPEAT_WORD[reminder.repeat]
+      return tr(`${word.en}, all day, until ${until}`, `${word.zh}，全天，至 ${until}`)
+    }
+    if (isRange(reminder)) return tr(`${start} → ${until}, all day`, `${start} → ${until} 全天`)
+    return tr(`${start}, all day`, `${start} 全天`)
+  }
 
   if (reminder.repeat !== 'none') {
     const word = REPEAT_WORD[reminder.repeat]
@@ -110,7 +129,8 @@ export function groupOf(reminder: Reminder, now = Date.now()): 'overdue' | 'toda
   const today = todayISO()
 
   // A window that is still open is happening now, however long ago it opened.
-  if (isRange(reminder) && isActive(reminder, now)) return 'today'
+  // An all-day one is a window too: its day, from midnight to midnight.
+  if ((isRange(reminder) || reminder.all_day) && isActive(reminder, now)) return 'today'
   if (now > endsAt(reminder)) return 'overdue'
 
   const next = nextDue(reminder, now)

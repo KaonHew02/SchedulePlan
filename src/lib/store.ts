@@ -208,7 +208,9 @@ function fillReminder(raw: Partial<Reminder>, index = 0): Reminder {
     date: safe.text(raw.date),
     time: safe.time(raw.time, '09:00'),
     end_date: safe.dateOrNull(raw.end_date),
-    end_time: safe.timeOrNull(raw.end_time),
+    end_time: raw.all_day === true ? null : safe.timeOrNull(raw.end_time),
+    // Absent from everything written before reminders could be all day.
+    all_day: raw.all_day === true,
     repeat: raw.repeat === 'daily' || raw.repeat === 'weekly' ? raw.repeat : 'none',
     notes: safe.textOrNull(raw.notes),
     done: raw.done === true,
@@ -980,7 +982,11 @@ function cleanReminderDraft(draft: ReminderDraft): ReminderDraft {
   const title = draft.title.trim()
   if (!title) throw new Error(tr('Please give this a title.', '请填写标题。'))
   if (!isRealDate(draft.date)) throw new Error(tr('That date is not a real date.', '这个日期不存在。'))
-  if (!isTime(draft.time)) {
+  // A whole-day reminder has no clock, so its times are fixed here rather
+  // than checked: whatever the form last held for them is not used.
+  const allDay = draft.all_day === true
+  const time = allDay ? '00:00' : draft.time
+  if (!isTime(time)) {
     throw new Error(tr('The time needs to look like 18:30.', '时间要写成 18:30 这样。'))
   }
 
@@ -991,11 +997,11 @@ function cleanReminderDraft(draft: ReminderDraft): ReminderDraft {
       throw new Error(tr('The until date is before the start date.', '截止日期早于开始日期。'))
     }
   }
-  const endTime = draft.end_time || null
+  const endTime = allDay ? null : draft.end_time || null
   if (endTime && !isTime(endTime)) {
     throw new Error(tr('The until time needs to look like 18:30.', '截止时间要写成 18:30 这样。'))
   }
-  if (!endDate && endTime && endTime < draft.time) {
+  if (!endDate && endTime && endTime < time) {
     throw new Error(tr('The until time is before the start time.', '截止时间早于开始时间。'))
   }
   // Repeating with nothing to stop it is how a reminder becomes noise. Every
@@ -1007,9 +1013,10 @@ function cleanReminderDraft(draft: ReminderDraft): ReminderDraft {
   return {
     title,
     date: draft.date,
-    time: draft.time,
+    time,
     end_date: endDate,
     end_time: endTime,
+    all_day: allDay,
     repeat: draft.repeat,
     notes: draft.notes?.trim() || null,
   }

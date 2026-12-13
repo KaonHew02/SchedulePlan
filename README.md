@@ -100,9 +100,11 @@ Malaysia: the moon-sighted holidays are Malaysia's own, and it put Hari Raya a
 day early in 2027.
 
 **Reminders** — due date and time, optionally running *until* a later date and
-time, optionally repeating daily or weekly inside that window. Alerts only fire
-while a tab is open; there is no server to send them otherwise, and the screen
-says so.
+time, optionally repeating daily or weekly inside that window. A reminder can
+also be **all day**: no clock, it sits under Today for the whole day (or the
+whole stretch) and never pops up, since there is no moment to pop up at.
+Alerts only fire while a tab is open; there is no server to send them
+otherwise, and the screen says so.
 
 **Expenses** *(parked — see above)* — what you spent, in whatever currency you spent it, grouped by
 month with a breakdown by category. Anything paid in a foreign currency keeps
@@ -713,6 +715,7 @@ holds. `version` is 2; a version 1 file still imports.
       "time": "08:00",
       "end_date": "2026-09-18",
       "end_time": null,
+      "all_day": false,
       "repeat": "daily",
       "notes": null,
       "done": false

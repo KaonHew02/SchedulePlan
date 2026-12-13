@@ -225,12 +225,14 @@ export interface Reminder {
   title: string
   /** YYYY-MM-DD — when it starts. */
   date: string
-  /** HH:MM */
+  /** HH:MM. '00:00' on an all-day reminder, which has no clock. */
   time: string
   /** The last day it applies to. Null means the one day. */
   end_date: string | null
-  /** HH:MM on the last day. Null falls back to `time`. */
+  /** HH:MM on the last day. Null falls back to `time`. Always null when all day. */
   end_time: string | null
+  /** For the whole day rather than at a time: it sits under Today and never pops up. */
+  all_day: boolean
   repeat: Repeat
   notes: string | null
   done: boolean
@@ -242,6 +244,7 @@ export interface ReminderDraft {
   time: string
   end_date: string | null
   end_time: string | null
+  all_day: boolean
   repeat: Repeat
   notes: string | null
 }

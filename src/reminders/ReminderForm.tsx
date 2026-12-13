@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { DateField, Field, NotesField, Segmented, TimeField } from '../components/FormFields'
+import { DateField, Field, NotesField, Segmented, TimeField, Toggle } from '../components/FormFields'
 import Sheet from '../components/Sheet'
 import { daysBetween, nextHalfHour, shortDate, todayISO } from '../lib/date'
 import { tr } from '../lib/i18n'
@@ -26,8 +26,11 @@ export default function ReminderForm({
   onSaved: (message: string) => void
 }) {
   const [title, setTitle] = useState(reminder?.title ?? '')
+  const [allDay, setAllDay] = useState(reminder?.all_day ?? false)
   const [date, setDate] = useState(reminder?.date ?? todayISO())
-  const [time, setTime] = useState(reminder?.time ?? nextHalfHour())
+  // An all-day reminder is stored at 00:00, which is not a time anyone picked;
+  // switching it back to timed offers the usual next half hour instead.
+  const [time, setTime] = useState(reminder && !reminder.all_day ? reminder.time : nextHalfHour())
   const [until, setUntil] = useState(reminder?.end_date ?? '')
   const [untilTime, setUntilTime] = useState(reminder?.end_time ?? '')
   const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? 'none')
@@ -55,7 +58,16 @@ export default function ReminderForm({
   function submit(event: FormEvent) {
     event.preventDefault()
     try {
-      const saved = { title, date, time, end_date: until || null, end_time: untilTime || null, repeat, notes: notes || null }
+      const saved = {
+        title,
+        date,
+        time: allDay ? '00:00' : time,
+        end_date: until || null,
+        end_time: allDay ? null : untilTime || null,
+        all_day: allDay,
+        repeat,
+        notes: notes || null,
+      }
       if (reminder) updateReminder(reminder.id, saved)
       else createReminder(saved)
       onSaved(reminder ? tr('Updated', '已更新') : tr('Added', '已添加'))
@@ -103,12 +115,19 @@ export default function ReminderForm({
         />
 
         <div className="mt-2 divide-y divide-neutral-100 border-y border-neutral-100">
+          <Field label={tr('All day', '全天')}>
+            <Toggle checked={allDay} onChange={setAllDay} label={tr('All day', '全天')} />
+          </Field>
           <Field label={tr('From', '开始')}>
             <DateField value={date} onChange={moveStart} />
           </Field>
-          <Field label={tr('Time', '时间')}>
-            <TimeField label={tr('Time', '时间')} value={time} onChange={setTime} />
-          </Field>
+          {/* A whole-day reminder has no clock, so the time rows go away
+              rather than sitting there greyed out, as on a schedule item. */}
+          {!allDay && (
+            <Field label={tr('Time', '时间')}>
+              <TimeField label={tr('Time', '时间')} value={time} onChange={setTime} />
+            </Field>
+          )}
           <Field
             label={tr('Until', '结束')}
             hint={spans ? tr(`${daysBetween(date, until)} days`, `${daysBetween(date, until)} 天`) : undefined}
@@ -123,17 +142,29 @@ export default function ReminderForm({
               min={date}
             />
           </Field>
-          <Field label={tr('Until time', '结束时间')}>
-            <TimeField
-              label={tr('Until time', '结束时间')}
-              value={untilTime}
-              onChange={setUntilTime}
-              placeholder={tr('Optional', '选填')}
-              clearable
-              relativeTo={spans ? null : time}
-            />
-          </Field>
+          {!allDay && (
+            <Field label={tr('Until time', '结束时间')}>
+              <TimeField
+                label={tr('Until time', '结束时间')}
+                value={untilTime}
+                onChange={setUntilTime}
+                placeholder={tr('Optional', '选填')}
+                clearable
+                relativeTo={spans ? null : time}
+              />
+            </Field>
+          )}
         </div>
+
+        {/* Said here, because otherwise the missing pop-up looks like a bug. */}
+        {allDay && (
+          <p className="pt-1.5 text-[12px] leading-5 text-neutral-400">
+            {tr(
+              'Shows under Today for the whole day. No pop-up, since there is no time to pop up at.',
+              '整天都显示在“今天”里。没有时间点，所以不会弹出通知。',
+            )}
+          </p>
+        )}
 
         {/* Repeating only makes sense once there is a day to stop on, so the
             choice appears with the until date rather than sitting disabled. */}
@@ -144,6 +175,11 @@ export default function ReminderForm({
             <p className="pt-1.5 text-[12px] leading-5 text-neutral-400">
               {repeat === 'none'
                 ? tr('One reminder, standing for the whole stretch.', '只有一条提醒，整段时间都有效。')
+                : allDay
+                ? tr(
+                    `${repeat === 'daily' ? 'Every day' : 'Every week'}, all day, last one on ${until}.`,
+                    `${repeat === 'daily' ? '每天' : '每周'}全天，最后一次在 ${shortDate(until)}。`,
+                  )
                 : tr(
                     `${repeat === 'daily' ? 'Every day' : 'Every week'} at ${time}, last one on ${until}.`,
                     `${repeat === 'daily' ? '每天' : '每周'} ${time} 提醒，最后一次在 ${shortDate(until)}。`,

@@ -85,7 +85,9 @@ export default function RemindersScreen({ onToast }: { onToast: (message: string
     const tick = () => {
       const now = Date.now()
       for (const reminder of reminders) {
-        if (reminder.done) continue
+        // All day has no moment to fire at. Midnight would be the only
+        // candidate, and nobody wants a pop-up then; it sits under Today.
+        if (reminder.done || reminder.all_day) continue
         // A repeat has a moment per day, and each is its own alert — so the
         // key has to carry the day, not just the reminder.
         for (const day of occurrenceDays(reminder)) {
