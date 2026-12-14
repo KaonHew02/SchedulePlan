@@ -31,6 +31,17 @@ export const endsAt = (reminder: Reminder): number =>
     ? endOfDay(untilDate(reminder))
     : at(untilDate(reminder), reminder.end_time ?? reminder.time)
 
+/**
+ * When it pops up on one of its days, or null if it never does: a timed
+ * reminder at its time, an all-day one at its alert time if it has one.
+ */
+export const alertAt = (reminder: Reminder, day: string): number | null =>
+  reminder.all_day
+    ? reminder.alert_time
+      ? at(day, reminder.alert_time)
+      : null
+    : at(day, reminder.time)
+
 /** Every day this reminder should speak up on, first to last. */
 export function occurrenceDays(reminder: Reminder): string[] {
   const last = untilDate(reminder)
@@ -99,15 +110,19 @@ export function dueLabel(reminder: Reminder): string {
     ? relativeDay(reminder.date)
     : shortDate(reminder.date)
 
-  // All day has no clock to show, so the words take its place.
+  // All day has no clock to show, so the words take its place — and the
+  // alert time, if it has one, goes after them.
   if (reminder.all_day) {
     const until = shortDate(untilDate(reminder))
+    const alert = reminder.alert_time
+      ? tr(` · alert ${reminder.alert_time}`, ` · ${reminder.alert_time} 通知`)
+      : ''
     if (reminder.repeat !== 'none') {
       const word = REPEAT_WORD[reminder.repeat]
-      return tr(`${word.en}, all day, until ${until}`, `${word.zh}，全天，至 ${until}`)
+      return tr(`${word.en}, all day, until ${until}`, `${word.zh}，全天，至 ${until}`) + alert
     }
-    if (isRange(reminder)) return tr(`${start} → ${until}, all day`, `${start} → ${until} 全天`)
-    return tr(`${start}, all day`, `${start} 全天`)
+    if (isRange(reminder)) return tr(`${start} → ${until}, all day`, `${start} → ${until} 全天`) + alert
+    return tr(`${start}, all day`, `${start} 全天`) + alert
   }
 
   if (reminder.repeat !== 'none') {

@@ -211,6 +211,7 @@ function fillReminder(raw: Partial<Reminder>, index = 0): Reminder {
     end_time: raw.all_day === true ? null : safe.timeOrNull(raw.end_time),
     // Absent from everything written before reminders could be all day.
     all_day: raw.all_day === true,
+    alert_time: raw.all_day === true ? safe.timeOrNull(raw.alert_time) : null,
     repeat: raw.repeat === 'daily' || raw.repeat === 'weekly' ? raw.repeat : 'none',
     notes: safe.textOrNull(raw.notes),
     done: raw.done === true,
@@ -1001,6 +1002,11 @@ function cleanReminderDraft(draft: ReminderDraft): ReminderDraft {
   if (endTime && !isTime(endTime)) {
     throw new Error(tr('The until time needs to look like 18:30.', '截止时间要写成 18:30 这样。'))
   }
+  // A timed reminder pops up at its own time, so only all day keeps one.
+  const alertTime = allDay ? draft.alert_time || null : null
+  if (alertTime && !isTime(alertTime)) {
+    throw new Error(tr('The alert time needs to look like 09:00.', '通知时间要写成 09:00 这样。'))
+  }
   if (!endDate && endTime && endTime < time) {
     throw new Error(tr('The until time is before the start time.', '截止时间早于开始时间。'))
   }
@@ -1017,6 +1023,7 @@ function cleanReminderDraft(draft: ReminderDraft): ReminderDraft {
     end_date: endDate,
     end_time: endTime,
     all_day: allDay,
+    alert_time: alertTime,
     repeat: draft.repeat,
     notes: draft.notes?.trim() || null,
   }

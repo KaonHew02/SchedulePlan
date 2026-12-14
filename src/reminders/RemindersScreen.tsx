@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import EmptyState from '../components/EmptyState'
 import Fab from '../components/Fab'
 import ScreenTitle from '../components/ScreenTitle'
 import { tr } from '../lib/i18n'
-import { dueAt, dueLabel, groupOf, isActive, isRange, occurrenceDays, at } from '../lib/reminders'
+import { dueAt, dueLabel, groupOf, isActive, isRange } from '../lib/reminders'
 import { toggleReminder, useReminders } from '../lib/store'
 import type { Reminder } from '../types'
 import ReminderForm from './ReminderForm'
@@ -75,39 +75,7 @@ export default function RemindersScreen({ onToast }: { onToast: (message: string
   const [canAsk, setCanAsk] = useState(
     typeof Notification !== 'undefined' && Notification.permission === 'default',
   )
-  // Only alert for things that fall due while the app is open. Firing for
-  // everything already overdue at startup would be a wall of popups, and the
-  // Overdue list says it better anyway.
-  const openedAt = useRef(Date.now())
-  const alerted = useRef(new Set<string>())
-
-  useEffect(() => {
-    const tick = () => {
-      const now = Date.now()
-      for (const reminder of reminders) {
-        // All day has no moment to fire at. Midnight would be the only
-        // candidate, and nobody wants a pop-up then; it sits under Today.
-        if (reminder.done || reminder.all_day) continue
-        // A repeat has a moment per day, and each is its own alert — so the
-        // key has to carry the day, not just the reminder.
-        for (const day of occurrenceDays(reminder)) {
-          const moment = at(day, reminder.time)
-          const key = `${reminder.id}@${day}`
-          if (alerted.current.has(key)) continue
-          if (moment > openedAt.current && moment <= now) {
-            alerted.current.add(key)
-            onToast(reminder.title)
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              new Notification(reminder.title, { body: dueLabel(reminder) })
-            }
-          }
-        }
-      }
-    }
-    const timer = setInterval(tick, 20_000)
-    tick()
-    return () => clearInterval(timer)
-  }, [reminders, onToast])
+  // The pop-ups themselves are ReminderAlerts, drawn beside every screen.
 
   const sections = useMemo(() => {
     const now = Date.now()

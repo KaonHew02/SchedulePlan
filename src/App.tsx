@@ -11,6 +11,7 @@ import ExpensesScreen from './expenses/ExpensesScreen'
 import { MONEY } from './lib/features'
 import { useLang } from './lib/i18n'
 import { withTransition } from './lib/transition'
+import ReminderAlerts from './reminders/ReminderAlerts'
 import RemindersScreen from './reminders/RemindersScreen'
 import SeasonsScreen from './seasons/SeasonsScreen'
 import TranslateScreen from './translate/TranslateScreen'
@@ -123,6 +124,8 @@ export default function App() {
 
       {showData && <DataSheet onClose={() => setShowData(false)} onToast={setToast} />}
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
+      {/* Here rather than in the Reminders screen, so they pop up on any screen. */}
+      <ReminderAlerts onToast={setToast} />
       <UpdateBar />
       <BottomNav
         current={screen}

@@ -31,6 +31,10 @@ export default function ReminderForm({
   // An all-day reminder is stored at 00:00, which is not a time anyone picked;
   // switching it back to timed offers the usual next half hour instead.
   const [time, setTime] = useState(reminder && !reminder.all_day ? reminder.time : nextHalfHour())
+  // When an all-day one pops up. A new one, or a timed one switched to all
+  // day, starts at nine in the morning; an all-day one keeps what it had,
+  // including none.
+  const [alertTime, setAlertTime] = useState(reminder?.all_day ? reminder.alert_time ?? '' : '09:00')
   const [until, setUntil] = useState(reminder?.end_date ?? '')
   const [untilTime, setUntilTime] = useState(reminder?.end_time ?? '')
   const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? 'none')
@@ -65,6 +69,7 @@ export default function ReminderForm({
         end_date: until || null,
         end_time: allDay ? null : untilTime || null,
         all_day: allDay,
+        alert_time: allDay ? alertTime || null : null,
         repeat,
         notes: notes || null,
       }
@@ -142,6 +147,17 @@ export default function ReminderForm({
               min={date}
             />
           </Field>
+          {allDay && (
+            <Field label={tr('Alert', '通知')}>
+              <TimeField
+                label={tr('Alert time', '通知时间')}
+                value={alertTime}
+                onChange={setAlertTime}
+                placeholder={tr('None', '不通知')}
+                clearable
+              />
+            </Field>
+          )}
           {!allDay && (
             <Field label={tr('Until time', '结束时间')}>
               <TimeField
@@ -156,13 +172,15 @@ export default function ReminderForm({
           )}
         </div>
 
-        {/* Said here, because otherwise the missing pop-up looks like a bug. */}
+        {/* Said here, because otherwise a missing pop-up looks like a bug. */}
         {allDay && (
           <p className="pt-1.5 text-[12px] leading-5 text-neutral-400">
-            {tr(
-              'Shows under Today for the whole day. No pop-up, since there is no time to pop up at.',
-              '整天都显示在“今天”里。没有时间点，所以不会弹出通知。',
-            )}
+            {alertTime
+              ? tr(
+                  `Shows under Today for the whole day, and pops up at ${alertTime} if SchedulePlan is open.`,
+                  `整天都显示在“今天”里，SchedulePlan 开着的话 ${alertTime} 会弹出通知。`,
+                )
+              : tr('Shows under Today for the whole day. No pop-up.', '整天都显示在“今天”里，不弹出通知。')}
           </p>
         )}
 

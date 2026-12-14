@@ -45,13 +45,26 @@ interface FetchEvent extends ExtendableEvent {
   respondWith(response: Promise<Response>): void
 }
 
+interface NotificationClickEvent extends ExtendableEvent {
+  readonly notification: { close(): void }
+}
+
+interface WindowClient {
+  focus(): Promise<unknown>
+}
+
 declare const self: {
   readonly registration: { readonly scope: string }
-  readonly clients: { claim(): Promise<void> }
+  readonly clients: {
+    claim(): Promise<void>
+    matchAll(options: { type: 'window'; includeUncontrolled: boolean }): Promise<readonly WindowClient[]>
+    openWindow(url: string): Promise<unknown>
+  }
   skipWaiting(): Promise<void>
   addEventListener(type: 'install' | 'activate', listener: (event: ExtendableEvent) => void): void
   addEventListener(type: 'fetch', listener: (event: FetchEvent) => void): void
   addEventListener(type: 'message', listener: (event: MessageEvent) => void): void
+  addEventListener(type: 'notificationclick', listener: (event: NotificationClickEvent) => void): void
 }
 
 declare const VERSION: string
@@ -151,6 +164,17 @@ self.addEventListener('message', (event) => {
   // The page's Reload button: take over now, rather than once every
   // SchedulePlan tab has been closed.
   if (event.data === 'skip-waiting') void self.skipWaiting()
+})
+
+self.addEventListener('notificationclick', (event) => {
+  // A reminder's pop-up (reminders/ReminderAlerts.tsx): tapping it brings the
+  // app forward, or opens it if it has been closed since.
+  event.notification.close()
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((open) => (open.length > 0 ? open[0].focus() : self.clients.openWindow(SCOPE))),
+  )
 })
 
 self.addEventListener('fetch', (event) => {

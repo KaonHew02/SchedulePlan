@@ -231,8 +231,10 @@ export interface Reminder {
   end_date: string | null
   /** HH:MM on the last day. Null falls back to `time`. Always null when all day. */
   end_time: string | null
-  /** For the whole day rather than at a time: it sits under Today and never pops up. */
+  /** For the whole day rather than at a time: it sits under Today from midnight to midnight. */
   all_day: boolean
+  /** HH:MM an all-day reminder pops up at, on each of its days. Null: it never pops up. Always null when timed, which pops up at `time`. */
+  alert_time: string | null
   repeat: Repeat
   notes: string | null
   done: boolean
@@ -245,6 +247,7 @@ export interface ReminderDraft {
   end_date: string | null
   end_time: string | null
   all_day: boolean
+  alert_time: string | null
   repeat: Repeat
   notes: string | null
 }
